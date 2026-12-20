@@ -55,6 +55,7 @@ svg circle:nth-child(2){filter:drop-shadow(0 0 4px var(--acc))}
 main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}
 .qc{text-align:center;padding:36px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:linear-gradient(135deg,#0b2a5b,#0a6f78)!important;color:#fff;margin-bottom:16px}.qc .mu{color:#ffffffcc}.qc .tag{align-self:center;background:#ffffff26;border-color:#ffffff44;color:#fff}.qt{font-size:clamp(20px,4.2vw,30px);line-height:2}.qin{animation:qin .6s both}@keyframes qin{from{opacity:0;transform:translateY(20px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:80;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(10px);cursor:pointer;font-size:18px;transition:transform .2s}.snd:hover{transform:scale(1.12) rotate(8deg)}
+#thm{left:58px}body{transition:background .5s,color .5s}.card,.side,.tabs,input,select,textarea{transition:transform .25s,box-shadow .25s,background .5s,border-color .5s,color .5s}
 .cf{position:fixed;top:-14px;width:9px;height:14px;z-index:70;border-radius:2px;animation:fall linear forwards;pointer-events:none}
 select,input,textarea{transition:border-color .2s,box-shadow .2s}select:focus,input:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #0fa3a333}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -83,7 +84,7 @@ function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v)return v}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme}
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;try{thmU()}catch(e){}}
 const lessons=s=>S.subs[s].flatMap(u=>u.lessons.map(l=>({...l,title:ttl(l),unit:ttl(u),un:S.subs[s].indexOf(u)+1,ln:u.lessons.indexOf(l)+1,s})));
 const allL=()=>Object.keys(SUBJ).flatMap(lessons);
 const pg=id=>S.prog[id]||{st:0,pr:1};
@@ -140,6 +141,7 @@ function tone(f,t0,d,ty,v){const a=ac();if(!a)return;const o=a.createOscillator(
 function sfx(k){if(S.mute)return;if(k=='ok'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.28,'triangle',.14))}else if(k=='pop'){tone(880,0,.12,'sine',.12);tone(1320,.06,.12,'sine',.08)}else{tone(660,0,.07,'triangle',.1);tone(990,.03,.06,'sine',.05)}}
 document.addEventListener('click',e=>{if(e.target.closest('button,a,.opt,select')&&!e.target.closest('#snd'))sfx('tick')},true);
 const sndB=document.createElement('button');sndB.id='snd';sndB.className='snd';sndB.title='الصوت';document.body.append(sndB);const sndU=()=>sndB.textContent=S.mute?'🔇':'🔊';sndU();sndB.onclick=()=>{S.mute=!S.mute;save();sndU();sfx('pop')};
+const thmB=document.createElement('button');thmB.id='thm';thmB.className='snd';thmB.title='الوضع الليلي / النهاري';document.body.append(thmB);const isDark=()=>S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;const thmU=()=>thmB.textContent=isDark()?'☀️':'🌙';thmU();thmB.onclick=()=>{S.theme=isDark()?'light':'dark';save();applyTheme();sfx('pop')};
 function countUp(){document.querySelectorAll('.stat b').forEach(b=>{const mm=b.textContent.trim().match(/^(\d+)(%?)$/);if(!mm)return;const n=+mm[1],s=performance.now(),f=t=>{const k=Math.min((t-s)/900,1);b.textContent=Math.round(n*(1-Math.pow(1-k,3)))+mm[2];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function confetti(){const c=['#0fa3a3','#0b2a5b','#f5b301','#e8505b','#5b8def'];for(let i=0;i<40;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-delay:${Math.random()*.4}s;animation-duration:${1.6+Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),3200)}}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3300)}
